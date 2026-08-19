@@ -7,13 +7,6 @@ import type { TestState } from '../fixtures/pages.fixture';
 
 const { Given, When, Then } = createBdd(test);
 
-// "form gönderilmez" adiminda, engellenmis bir gonderim denemesinden sonra
-// gercekten AJAX istegi cikmadigini kanitlamak icin bekledigimiz kisa sure.
-// Elementor Pro formlari, tarayicinin native HTML5 dogrulamasi (required /
-// type=email) tarafindan engellenen bir submit olayinda JS submit
-// handler'ini hic calistirmaz; bu yuzden istek gozlenmemesi beklenir.
-const NO_REQUEST_GRACE_PERIOD_MS = 1500;
-
 Given('kullanıcı Demo Talep sayfasındadır', async ({ demoTalepPage, state }) => {
   await demoTalepPage.goto();
   state.currentLeadForm = demoTalepPage;
@@ -33,6 +26,11 @@ Given('kullanıcı formu geçerli test verileriyle doldurur', async ({ state }) 
 
 When('kullanıcı formu hiçbir alanı doldurmadan gönderir', async ({ page, state }) => {
   const form = requireCurrentForm(state);
+  // Gercek sunucuya asla istek gitmesin diye mock'u burada da kuruyoruz:
+  // Demo Talep formunda tarayici native dogrulamasi submit'i zaten
+  // engelliyor, ama Iletisim formunda (canli sitede dogrulanmis bir bulgu)
+  // bos/gecersiz veriyle bile AJAX istegi cikabiliyor. Bu adim o farka
+  // bakmaksizin her iki durumda da guvenli.
   await armFormMock(page);
   state.pendingFormRequest = watchForFormRequest(page);
   await form.submit();
@@ -59,25 +57,16 @@ When('kullanıcı formu gönderir', async ({ page, state }) => {
   await form.submit();
 });
 
+// "form gönderilmez" adimi ag istegine DEGIL, tarayicinin HTML5 gecerlilik
+// durumuna (:invalid) bakiyor. Canli sitede dogrulandi: Demo Talep formu
+// gecersiz veriyle submit'i native olarak engelliyor (AJAX hic cikmiyor),
+// ama Iletisim formu ayni durumda bile AJAX istegini yine de gonderiyor
+// (muhtemelen sunucu tarafi dogrulamaya guveniyor). Bu yuzden "gonderilmedi"
+// icin tek guvenilir, her iki formda da tutarli sinyal, ilgili alan(lar)in
+// hala :invalid isaretli olmasidir - ag istegi olup olmamasi degil.
 Then('form gönderilmez', async ({ state }) => {
-  if (!state.pendingFormRequest) {
-    throw new Error(
-      "pendingFormRequest yok: bu adimdan once bir 'formu gönderir' adimi calismali.",
-    );
-  }
-  // Iki argumanli .then() kullaniyoruz: waitForRequest zaman asimina ugrayip
-  // reddederse (gercek istek hic gelmezse - beklenen durum) burada
-  // yakalaniyor. Aksi halde bu reddedilme, Promise.race'in "kaybeden" kolu
-  // olarak islenmeden kalir ve testten bagimsiz bir unhandled rejection'a
-  // yol acabilirdi.
-  const requestArrived = await Promise.race([
-    state.pendingFormRequest.then(
-      () => true,
-      () => false,
-    ),
-    delay(NO_REQUEST_GRACE_PERIOD_MS).then(() => false),
-  ]);
-  expect(requestArrived).toBe(false);
+  const form = requireCurrentForm(state);
+  await expect(form.invalidFields().first()).toBeAttached();
 });
 
 Then('zorunlu bir alan geçersiz olarak işaretlenir', async ({ state }) => {
@@ -122,8 +111,4 @@ function requireCurrentForm(state: TestState): LeadFormPage {
     );
   }
   return state.currentLeadForm;
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

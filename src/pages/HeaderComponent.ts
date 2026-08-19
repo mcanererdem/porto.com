@@ -28,21 +28,8 @@ export class HeaderComponent {
     return this.nav.getByRole('link', { name, exact: true }).first();
   }
 
-  async openMenu(name: string): Promise<void> {
-    await this.topLevelLink(name).hover();
-  }
-
-  subMenuLink(name: string): Locator {
-    return this.nav.getByRole('link', { name, exact: true }).first();
-  }
-
   async clickTopLevelLink(name: string): Promise<void> {
     await this.topLevelLink(name).click();
-  }
-
-  async clickSubMenuLink(parentName: string, childName: string): Promise<void> {
-    await this.openMenu(parentName);
-    await this.subMenuLink(childName).click();
   }
 
   ctaLink(name: string): Locator {

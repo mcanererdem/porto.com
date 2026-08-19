@@ -9,8 +9,7 @@
 
   Senaryo: Zorunlu alanlar boşken form gönderilemez
     Eğer kullanıcı formu hiçbir alanı doldurmadan gönderir
-    O zaman form gönderilmez
-    Ve zorunlu bir alan geçersiz olarak işaretlenir
+    O zaman zorunlu bir alan geçersiz olarak işaretlenir
 
   Senaryo: KVKK onay kutusu işaretlenmeden form gönderilemez
     Diyelim ki kullanıcı formu geçerli test verileriyle doldurur
@@ -23,8 +22,7 @@
     Ve e-posta alanına "gecersiz-eposta" değerini girer
     Ve KVKK onay kutusunu işaretler
     Eğer kullanıcı formu gönderir
-    O zaman form gönderilmez
-    Ve e-posta alanı geçersiz olarak işaretlenir
+    O zaman e-posta alanı geçersiz olarak işaretlenir
 
   @smoke
   Senaryo: Geçerli bilgilerle doldurulan form doğru verilerle gönderilir

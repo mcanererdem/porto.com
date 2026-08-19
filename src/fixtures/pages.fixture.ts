@@ -1,6 +1,7 @@
-import { test as base } from '@playwright/test';
+import { test as base } from 'playwright-bdd';
 import type { Request } from '@playwright/test';
 import { HeaderComponent } from '../pages/HeaderComponent';
+import { FooterComponent } from '../pages/FooterComponent';
 import { HomePage } from '../pages/HomePage';
 import { DemoTalepPage } from '../pages/DemoTalepPage';
 import { IletisimPage } from '../pages/IletisimPage';
@@ -15,6 +16,7 @@ export interface TestState {
 
 type Fixtures = {
   header: HeaderComponent;
+  footer: FooterComponent;
   homePage: HomePage;
   demoTalepPage: DemoTalepPage;
   iletisimPage: IletisimPage;
@@ -25,6 +27,9 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   header: async ({ page }, use) => {
     await use(new HeaderComponent(page));
+  },
+  footer: async ({ page }, use) => {
+    await use(new FooterComponent(page));
   },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));

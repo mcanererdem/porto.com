@@ -26,10 +26,19 @@ const FORM_ENDPOINT_PATTERN = /\/wp-admin\/admin-ajax\.php/;
  * kaydi tamamlanmadan submit tetiklenirse istek gercek sunucuya kacabilir.
  */
 export function watchForFormRequest(page: Page): Promise<Request> {
-  return page.waitForRequest(
+  const requestPromise = page.waitForRequest(
     (req) => FORM_ENDPOINT_PATTERN.test(req.url()) && req.method() === 'POST',
     { timeout: 10_000 },
   );
+  // Bazi senaryolarda (ornegin native dogrulama submit'i zaten engelledigi
+  // icin) bu istegin hic gelmemesi beklenen/normal sonuctur ve caller onu
+  // hicbir zaman await etmeyebilir. O durumda test sayfayi kapatinca bu
+  // promise "Test ended." ile reddedilir; asagidaki no-op catch, bu
+  // reddi burada "islenmis" sayar ki tamamen ilgisiz bir unhandled
+  // rejection testi FAIL etmesin. Dondurulen promise'i normal sekilde
+  // await eden caller'lar icin davranis degismez.
+  requestPromise.catch(() => {});
+  return requestPromise;
 }
 
 export async function armFormMock(page: Page): Promise<void> {

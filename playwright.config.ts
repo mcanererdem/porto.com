@@ -6,7 +6,7 @@ dotenv.config();
 
 const testDir = defineBddConfig({
   features: 'features/**/*.feature',
-  steps: 'src/steps/**/*.ts',
+  steps: ['src/steps/**/*.ts', 'src/fixtures/**/*.ts'],
   outputDir: '.features-gen',
 });
 
