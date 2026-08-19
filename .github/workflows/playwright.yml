@@ -1,0 +1,46 @@
+name: Playwright E2E (porto.com.tr)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Her is gunu 06:00 UTC (TR 09:00) - siteye kucuk bir duman testi
+    - cron: '0 6 * * 1-5'
+  workflow_dispatch: {}
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Bagimliliklari yukle
+        run: npm ci
+
+      - name: Playwright taraycilarini yukle
+        run: npx playwright install --with-deps chromium
+
+      - name: Gherkin senaryolarindan test dosyalarini uret
+        run: npm run bddgen
+
+      - name: Testleri calistir (chromium)
+        run: npx playwright test --project=chromium
+        env:
+          BASE_URL: https://porto.com.tr
+          CI: true
+
+      - name: HTML raporunu yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
